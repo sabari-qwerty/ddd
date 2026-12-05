@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DDD Roadmap Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: left sidebar of the original repo files, center reader (verbatim text), right "Practice desk" panel styled as Event Storming sticky notes. */
+:root{
+  --bg:#f3f4f1; --paper:#fbfbf8; --ink:#1d2326; --muted:#5d686d; --line:#d9ddd6;
+  --accent:#d9611c;           /* domain-event orange */
+  --cmd:#2f6fb5;              /* command blue */
+  --agg:#e9c834;              /* aggregate yellow */
+  --policy:#7a4fb0;           /* policy purple */
+  --note:#fff1c9; --note-ink:#3a3000; --code-bg:#eceee9; --ok:#2f7d4f;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14181a; --paper:#1b2023; --ink:#e4e7e2; --muted:#9aa5a8; --line:#2e3539;
+  --accent:#f0874a; --cmd:#7fb0ea; --agg:#e9c834; --policy:#b896e6;
+  --note:#3a3317; --note-ink:#f6e7b0; --code-bg:#11151a; --ok:#6cc792; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181a; --paper:#1b2023; --ink:#e4e7e2; --muted:#9aa5a8; --line:#2e3539;
+  --accent:#f0874a; --cmd:#7fb0ea; --agg:#e9c834; --policy:#b896e6;
+  --note:#3a3317; --note-ink:#f6e7b0; --code-bg:#11151a; --ok:#6cc792; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--cmd)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:14px;border-bottom:1px solid var(--line)}
+header.top h1{font-family:var(--f-display);font-size:1.35rem;margin:0;letter-spacing:-.01em}
+header.top h1 span{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font:500 .72rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.spacer{flex:1}
+.btn{font:600 .85rem var(--f-display);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:28px;padding-block:20px}
+nav.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;font-family:var(--f-display);font-size:.9rem}
+nav.side h3{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 6px}
+nav.side a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--ink);padding:4px 8px;border-radius:5px;line-height:1.3}
+nav.side a:hover{background:var(--code-bg)}
+nav.side a.on{background:var(--ink);color:var(--paper)}
+nav.side a .dot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted)}
+nav.side a .dot.done{background:var(--ok);border-color:var(--ok)}
+.progress{font-size:.8rem;color:var(--muted);margin-top:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar b{display:block;height:100%;background:var(--ok);width:0}
+main{min-width:0}
+.crumb{font:500 .78rem var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.crumb .tag{background:var(--code-bg);padding:2px 7px;border-radius:4px}
+article.doc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px max(16px,4vw) 32px;max-width:46rem}
+article.doc h1,article.doc h2,article.doc h3,article.doc h4{font-family:var(--f-display);line-height:1.25;text-wrap:balance;letter-spacing:-.01em}
+article.doc h1{font-size:2rem;margin:.9em 0 .4em}
+article.doc h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+article.doc h3{font-size:1.15rem;margin:1.5em 0 .4em}
+article.doc p,article.doc li{max-width:65ch}
+article.doc pre{background:var(--code-bg);padding:14px;border-radius:8px;overflow-x:auto;font:400 .82rem/1.55 var(--f-mono)}
+article.doc code{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:1px 4px;border-radius:3px}
+article.doc pre code{background:none;padding:0}
+article.doc blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--policy);color:var(--muted)}
+article.doc .tablewrap{overflow-x:auto;margin:1em 0}
+article.doc table{border-collapse:collapse;font-size:.92rem}
+article.doc th,article.doc td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;text-align:left}
+article.doc th{font-family:var(--f-display);background:var(--code-bg)}
+article.doc hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+article.doc img{max-width:100%;height:auto;border-radius:6px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;max-width:46rem}
+.verbatim{font:500 .75rem var(--f-display);color:var(--muted);margin:8px 0 0}
+aside.desk{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px;font-family:var(--f-display);font-size:.92rem}
+.desk h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0}
+.sticky{background:var(--note);color:var(--note-ink);padding:14px 14px 12px;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -8px rgba(0,0,0,.35);position:relative}
+.sticky::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.sticky.do::before{background:var(--cmd)} .sticky.think::before{background:var(--policy)} .sticky.read::before{background:var(--accent)}
+.sticky h4{margin:0 0 6px;font-size:.95rem}
+.sticky p,.sticky li{margin:4px 0;line-height:1.45}
+.sticky ol{padding-left:1.2em;margin:4px 0}
+.sticky .cmd{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.sticky code{font:500 .78rem var(--f-mono);background:rgba(0,0,0,.08);padding:3px 6px;border-radius:3px;word-break:break-all}
+.sticky textarea{width:100%;min-height:70px;margin-top:6px;font:400 .85rem/1.4 var(--f-body);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px}
+.check{display:flex;gap:8px;align-items:center;font-weight:600}
+.check input{width:18px;height:18px;accent-color:var(--ok)}
+.small{font-size:.78rem;opacity:.85}
+dialog{max-width:min(900px,calc(100vw - 32px));width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .dh{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--f-display);flex-wrap:wrap}
+dialog pre{margin:0;padding:16px;max-height:70vh;overflow:auto;font:400 .8rem/1.55 var(--f-mono);background:var(--code-bg)}
+#loading{font-family:var(--f-display);color:var(--muted);padding:40px 0}
+@media (max-width:1180px){.layout{grid-template-columns:230px minmax(0,1fr)} aside.desk{grid-column:2;position:static;max-height:none}}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)} nav.side{position:static;max-height:none} aside.desk{grid-column:1}
+  nav.side details:not([open]) .navlist{display:none}}
+/* Hide / show the side panels (buttons "Files" and "Tasks" in the header). */
+.btn[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
+body.hide-nav nav.side{display:none}
+body.hide-desk aside.desk{display:none}
+body.hide-nav .layout{grid-template-columns:minmax(0,1fr) 340px}
+body.hide-desk .layout{grid-template-columns:260px minmax(0,1fr)}
+body.hide-nav.hide-desk .layout{grid-template-columns:minmax(0,1fr)}
+body.hide-nav article.doc,body.hide-nav .pager,body.hide-nav .verbatim{margin-inline:auto}
+@media (max-width:1180px){
+  body.hide-nav .layout{grid-template-columns:minmax(0,1fr)} body.hide-nav aside.desk{grid-column:1}
+  body.hide-desk .layout{grid-template-columns:230px minmax(0,1fr)}
+  body.hide-nav.hide-desk .layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){body.hide-desk .layout{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <h1>DDD Roadmap <span>Lab</span></h1>
+  <div class="legend" aria-label="Colour key">
+    <span><i style="background:var(--accent)"></i>Read</span>
+    <span><i style="background:var(--cmd)"></i>Do it (code)</span>
+    <span><i style="background:var(--policy)"></i>Think</span>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="navToggle" type="button" aria-pressed="true" title="Show / hide the file list ( [ )">Files</button>
+  <button class="btn" id="deskToggle" type="button" aria-pressed="true" title="Show / hide the practice desk ( ] )">Tasks</button>
+  <button class="btn" id="setupBtn" type="button">Lab setup</button>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="Repository files">
+    <details open id="navDetails"><summary class="btn" style="list-style:none;display:none" id="navSummary">Files</summary>
+      <div class="progress"><span id="progText">0 read</span><div class="bar"><b id="progBar"></b></div></div>
+      <div class="navlist" id="navlist"></div>
+    </details>
+  </nav>
+  <main>
+    <div class="crumb" id="crumb"></div>
+    <article class="doc" id="doc"><div id="loading">Loading the repository text… <span id="loadPct"></span></div></article>
+    <p class="verbatim" id="verbatim">The text above is the repository file shown unchanged (masoud-bahrami/domain-driven-design-roadmap, MIT License). The coloured notes on the right were added for practice.</p>
+    <div class="pager" id="pager"></div>
+  </main>
+  <aside class="desk" id="desk" aria-label="Practice desk"></aside>
+</div>
+
+<dialog id="dlg"><div class="dh"><b id="dlgTitle"></b><span style="display:flex;gap:8px"><button class="btn" id="dlgCopy" type="button">Copy file</button><button class="btn" id="dlgClose" type="button">Close</button></span></div><pre id="dlgBody"></pre></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+const LAB_DIR = "~/ddd-lab";
+const LABS = {
+  "01":{file:"lab01_ubiquitous_language.py",name:"Ubiquitous Language: rename the legacy code"},
+  "02":{file:"lab02_value_object.py",name:"Value Object: Money"},
+  "03":{file:"lab03_entity.py",name:"Entity: Customer with identity"},
+  "04":{file:"lab04_aggregate.py",name:"Aggregate: Order protects its rules"},
+  "05":{file:"lab05_domain_events.py",name:"Domain Events + event bus"},
+  "06":{file:"lab06_repository_app_service.py",name:"Repository + Application Service"},
+  "07":{file:"lab07_anti_corruption_layer.py",name:"Anti-Corruption Layer for a legacy system"},
+  "08":{file:"lab08_event_sourcing.py",name:"Event Sourcing + projection"},
+  "09":{file:"lab09_context_map.py",name:"Context Map: who can break whose model?"},
+  "10":{file:"lab10_aggregate_canvas.py",name:"Aggregate Design Canvas: invariant vs corrective policy"},
+  "11":{file:"lab11_bounded_context_canvas.py",name:"Bounded Context Canvas reviewer + Core Domain Chart"}
+};
+/* Practice notes per file: labs to run, hands-on paper tasks, brainstorming questions. Written for this lab, not from the repo. */
+const P = {
+ "README.md":{labs:[],doit:["Create your lab folder and run the first lab once to see it fail: <code>cd ~/ddd-lab && python3 lab01_ubiquitous_language.py</code>","Pick ONE real domain you know (your job, a shop, a clinic). You will reuse it in every stage. Write its name in the note box."],think:["In one sentence: what problem does DDD solve that 'just write good code' does not?","Think of a project where the code and the business people used different words. What went wrong because of it?"]},
+ "roadmap/README.md":{labs:[],doit:["Draw the 9 stages (0–8) as a line on paper. Mark where you think you are today.","Do the Stage 0 exercise with 2 friends or colleagues: each describes the same process. Write down every word that differs."],think:["Which stage scares you most? Why?","Why does the roadmap put Domain Exploration BEFORE Tactical Design?"]},
+ "roadmap/01-foundations.md":{labs:["01","02","03","04","05","06"],doit:["Section 6 → Lab 01. Section 8 → Lab 02. Section 7 → Lab 03. Section 9 → Lab 04. Section 10 → Lab 05. Sections 11–12 → Lab 06.","Do Exercise 2 of this file for your own domain: list 5 subdomains and mark each Core / Supporting / Generic."],think:["'Customer' in Sales vs 'Customer' in Support: same model or not? Defend both answers.","Give one example where DDD is too much (section 14). Why?","Which concept in this chapter would you explain to a junior first, and which one last?"]},
+ "roadmap/02-domain-exploration.md":{labs:[],doit:["Mini Event Storming alone: write 15 past-tense events for 'ordering food in an app' (OrderPlaced, PaymentFailed…). Put them in time order.","Mark every place where you are not sure with a pink 'hotspot' note. Those are your questions for an expert.","Example Mapping: take one rule ('free delivery above 30 EUR') and write 3 concrete examples, including a tricky one."],think:["Why start from EVENTS and not from database tables?","Which of your events is really a command in disguise?","Who in your company knows the domain best but never joins design meetings?"]},
+ "roadmap/03-strategic-design.md":{labs:["07"],doit:["Draw a context map for an online shop: Sales, Inventory, Payments, Shipping. Draw arrows upstream → downstream and label each with a pattern (ACL, Conformist, OHS…).","Lab 07 is the code side of one arrow: protect your model from a legacy upstream."],think:["Where would you spend your best developers? Which subdomain would you BUY instead of build?","Can one bounded context span two teams? What breaks?"]},
+ "roadmap/04-tactical-design.md":{labs:["02","03","04","05","06"],doit:["Do Labs 02 → 06 in order. They follow the building blocks of this chapter.","Part A of the chapter's exercise: choose 'enrolling a student in a course'. Write 4 rules and 3 rejected cases before writing code."],think:["Is every business rule an aggregate invariant? Find one that is not.","When does a Factory earn its place, and when is a constructor enough?"]},
+ "roadmap/05-implementation-and-testing.md":{labs:["04","06"],doit:["Open Lab 04 and read the checks before coding. Each check is a business rule written as a test. That is BDD in miniature.","Write ONE extra check of your own in Lab 04: 'a removed item no longer counts in the total'. Make it fail first, then pass."],think:["Why can Lab 06 test a full use case without any database?","Mock, stub or fake: which one is the RecordingBus in Lab 06?"]},
+ "roadmap/06-architecture-and-integration.md":{labs:["06","07"],doit:["Sketch the same shop twice: once as a modular monolith (folders), once as microservices (boxes + network). Count the network calls for 'place order'."],think:["Your boss says 'one bounded context = one microservice'. Agree or disagree?","What is the first thing that hurts when you split too early?"]},
+ "roadmap/07-evolution-and-refactoring.md":{labs:["07"],doit:["Lab 07 is a bubble context in miniature: a clean model behind a translator.","Pick an ugly function from your real codebase. Write 3 characterization tests for what it does TODAY before you touch it."],think:["Where in your current system would a 'bubble context' give the most value with least risk?","How do you explain to a manager why you are building a translator instead of 'just fixing the old system'?"]},
+ "roadmap/08-advanced-topics.md":{labs:["08"],doit:["Lab 08: build an event-sourced BankAccount and a projection.","Add a snapshot to your Lab 08 solution: store balance+version every 100 events and rebuild from the snapshot."],think:["Which part of your domain truly needs full history? Which part does not?","Orchestration or choreography for 'order → pay → ship → refund on failure'? Why?"]},
+ "concepts/ubiquitous-language.md":{labs:["01"],doit:["Make a 10-word glossary for your domain: term, meaning, and one word you must NOT use instead."],think:["Find one word in your codebase that the business would not understand. What should it be called?"]},
+ "concepts/aggregates.md":{labs:["04"],doit:["After Lab 04, try section 11's method: list invariants first, then decide the boundary."],think:["Big aggregate or small aggregate: what do you lose with each?"]},
+ "concepts/domain-events.md":{labs:["05"],doit:["Add a second event to Lab 05: OrderCancelled. Decide what data it must carry."],think:["What is the difference between a Domain Event and an Integration Event in your own words?"]},
+ "concepts/anti-corruption-layer.md":{labs:["07"],doit:["The C# example in section 3 is the same idea as Lab 07, in Python. Compare them line by line."],think:["When is an ACL a waste of time?"]},
+ "concepts/anti-patterns.md":{labs:["03","06"],doit:["Exercise 1 of this file: take one 'service' class from your real code and list which rules should move into an entity."],think:["Which anti-pattern have you personally built? Be honest."]},
+ "concepts/subdomains-and-bounded-contexts.md":{labs:[],doit:["Do section 7 (map an e-commerce domain) on paper, then compare with roadmap stage 3."],think:["Subdomain = problem space, bounded context = solution space. Explain this to a friend in 2 sentences."]},
+ "cheatsheet/events-cqrs-event-sourcing.md":{labs:["08"],doit:[],think:["Can you have CQRS without event sourcing? Give an example."]},
+ "cheatsheet/tactical-design.md":{labs:["02","03","04"],doit:[],think:["Entity or Value Object: Address, Seat in a cinema, Bank transfer. Decide and justify."]},
+ "cheatsheet/aggregates.md":{labs:["04"],doit:[],think:[]},
+ "checklists/aggregate-design.md":{labs:["04"],doit:["Run this checklist against your Lab 04 Order."],think:[]},
+ "practices/context-mapping.md":{labs:["07"],doit:[],think:["Which context-mapping pattern describes your team's relationship with its biggest dependency today?"]},
+ "practices/event-storming.md":{labs:[],doit:["Use the sticky colours in this page's key: orange = event, blue = command, purple = policy. Storm 'hotel booking' for 20 minutes."],think:[]},
+ "practices/example-mapping.md":{labs:[],doit:["Turn one example card into a check() in any lab file."],think:[]},
+ "practices/supple-design.md":{labs:["02"],doit:["Your Money in Lab 02 is a 'side-effect-free function' + 'closure of operations' example. Find both in your code."],think:[]},
+ "architecture/hexagonal-architecture.md":{labs:["06"],doit:["In Lab 06, name the port and the adapter. Write a second adapter (a JSON-file repository) with the same methods."],think:[]},
+ "architecture/clean-architecture.md":{labs:["06"],doit:[],think:["Does your Lab 06 domain import anything from infrastructure? Check the imports."]},
+ "architecture/layered-architecture.md":{labs:["06"],doit:[],think:[]},
+ "ddd-crew/welcome-to-ddd/README.md":{labs:[],doit:["Look at the three 'DDD on a page' pictures. For each box, write: 'I know it' / 'I heard of it' / 'new to me'.","Pick the 3 'new to me' boxes. Find each one in the roadmap pages and mark them as your next reading."],think:["'DDD is not an all-or-nothing deal.' Which ONE part of DDD would help your current project most, with the least cost?"]},
+ "ddd-crew/ddd-starter-modelling-process/README.md":{labs:["09","10","11"],doit:["Write the 8 steps on paper: Understand, Discover, Decompose, Strategize, Connect, Organise, Define, Code. Next to each, write the tool the repo recommends first.","Run the whole process for a small domain (a gym, a clinic, a food app) in 60 minutes: 10 min per step for steps 1–6.","Map steps to labs: Strategize → Lab 11 part B, Connect → Lab 09, Define → Labs 10 + 11, Code → Labs 01–08."],think:["The repo says 'You cannot skip discovery.' Which project of yours skipped it? What did it cost?","Why does Organise (teams) come BEFORE Define (contexts) in the default order, and when would you swap them?"]},
+ "ddd-crew/eventstorming-glossary-cheat-sheet/README.md":{labs:[],doit:["Solo chaotic exploration (Step 1): write 20 orange events for 'renting a flat' in 10 minutes. No talking, no ordering yet.","Step 2: enforce the timeline. Remove duplicates. Step 3: add at least 3 pink hotspots.","Find your pivotal events (max 5). Draw a line between them: these are your emerging bounded contexts.","Add one blue command, one lilac policy ('whenever X, we do Y') and one green read model to the most important event."],think:["Why must people work ALONE in chaotic exploration?","The repo says aggregate is a 'legacy word' in EventStorming, now 'constraint'. Why avoid 'aggregate' with business people?","Find a policy in your real work that hides a 'lie' (there is always more to it than you first think)."]},
+ "ddd-crew/core-domain-charts/README.md":{labs:["11"],doit:["Draw the chart. Place 6 subdomains of an online shop (Catalog, Search, Recommendations, Payments, Shipping, Login).","Answer 3 of the 'clues' questions for Recommendations before placing it. Then do Lab 11 part B."],think:["Strategy is a bet. Which of your placements are you LEAST sure about? What would make you move it?","Which box would you BUY, which would you BUILD with your best people?"]},
+ "ddd-crew/core-domain-charts/examples/first-to-market-core.md":{labs:["11"],doit:["Lab 11 part B: the 'first-to-market trap' check is this page in code."],think:["Name a feature that was core in its first year and is generic today."]},
+ "ddd-crew/core-domain-charts/examples/pioneers-run-experiments.md":{labs:[],doit:[],think:["Why is it 'too dangerous' to run pioneer experiments inside the core team?"]},
+ "ddd-crew/bounded-context-canvas/README.md":{labs:["11"],doit:["Fill the full canvas for ONE context you know (from work). Use the YAML example as a template.","Write it as a Python dict and run Lab 11's review_canvas() on it."],think:["Assumptions and Open Questions: why is a canvas with MANY open questions still useful?","Pick one Verification Metric for your context. How would you actually measure it?"]},
+ "ddd-crew/bounded-context-canvas/resources/model-traits-worksheet.md":{labs:["11"],doit:["Give every context of your online-shop map one trait from the table."],think:["Why is a 'Brain Context' likely an anti-pattern? Lab 11 checks one symptom of it."]},
+ "ddd-crew/bounded-context-canvas/tools/yaml-version/examples/payments.yaml":{labs:["11"],doit:["Lab 11 uses a shortened copy of this file as its 'good' canvas. Compare them."],think:[]},
+ "ddd-crew/context-mapping/README.md":{labs:["09","07"],doit:["Draw the context map of a system you work on. Use ONLY these patterns: OHS, PL, ACL, CF, SK, Partnership, Separate Ways, Big Ball of Mud.","Then do Lab 09: the same map, as code that tells you where a model leaks."],think:["'Prefer small context maps for explicit questions.' Write one explicit question your map should answer."]},
+ "ddd-crew/context-mapping-quiz/README.md":{labs:["09"],doit:["The quiz itself lives on a Miro board (link in the text). Do it, and for each pattern write: good when…, warning sign when…, alternative design…","Then answer Lab 09's THINK question 3."],think:[]},
+ "ddd-crew/aggregate-design-canvas/README.md":{labs:["10","04","08"],doit:["Do Lab 10: Part A = invariant inside the aggregate. Part B = the same rule as a corrective policy.","Fill all 9 sections for your Lab 04 Order. Plot its throughput and size on the two charts."],think:["Bigger aggregate = more conflicts, fewer policies. Smaller = fewer conflicts, more policies. Where is your Lab 04 Order on that line?"]},
+ "ddd-crew/domain-message-flow-modelling/README.md":{labs:[],doit:["Model 'customer places an order' between Sales, Payments, Inventory, Shipping. 5–9 messages, each with: number, name, type (command/query/event), data.","Add one time-dependent message. Decide: within, after, or every?"],think:["Which of your messages could be an event instead of a command? What changes for the sender?"]},
+ "ddd-crew/free-ddd-learning-resources/README.md":{labs:[],doit:["Pick ONE video and ONE article from 'Strategic Design'. Put them in your plan for this week."],think:[]},
+ "architecture/event-driven-architecture.md":{labs:["05"],doit:["Make the Lab 05 EventBus idempotent: ignore an event it has already handled (give events an id)."],think:[]}
+};
+const GENERIC = {doit:["Pick one idea from this page and use it in your own domain (the one you chose in README). Write 3 lines in the note box."],think:["What is the single most important sentence on this page? Why?","What would go wrong in a real project if a team ignored this page?"]};
+
+const S = { get(k,d){try{const v=localStorage.getItem("dddlab:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+            set(k,v){try{localStorage.setItem("dddlab:"+k,JSON.stringify(v))}catch(e){}} };
+let DOCS=[], LABCODE={}, byPath={};
+const slug=p=>p.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SECTIONS=[["Start","^(README\\.md|roadmap/README\\.md)$"],["Roadmap stages","^roadmap/0"],["Concepts","^concepts/"],["Practices","^practices/"],["Architecture","^architecture/"],["Cheatsheets","^cheatsheet/"],["Checklists","^checklists/"],["Resources","^resources/"],["DDD Crew","^ddd-crew/"],["Repo files","^(CONTRIBUTING\\.md|LICENSE)$"]];
+
+function resolve(base, href){
+  const parts=base.split("/"); parts.pop();
+  for(const seg of href.split("/")){ if(seg===".."){parts.pop()} else if(seg && seg!=="."){parts.push(seg)} }
+  return parts.join("/");
+}
+function navLabel(d){ if(d.path==="LICENSE")return "LICENSE"; return d.path.endsWith("README.md")&&d.path!=="README.md" ? d.title+" (overview)" : d.title; }
+
+function buildNav(){
+  const done=S.get("done",{}), nl=document.getElementById("navlist"); let h="";
+  for(const [name,re] of SECTIONS){
+    const items=DOCS.filter(d=>new RegExp(re).test(d.path)); if(!items.length)continue;
+    h+=`<h3>${name}</h3>`+items.map(d=>`<a href="#${slug(d.path)}" data-p="${esc(d.path)}"><span class="dot${done[d.path]?" done":""}"></span><span>${esc(navLabel(d))}</span></a>`).join("");
+  }
+  nl.innerHTML=h;
+  const n=Object.keys(done).filter(k=>done[k]&&byPath[k]).length;
+  document.getElementById("progText").textContent=`${n} of ${DOCS.length} files read`;
+  document.getElementById("progBar").style.width=(100*n/DOCS.length)+"%";
+}
+
+function renderDoc(d){
+  const el=document.getElementById("doc");
+  if(d.path==="LICENSE"){ el.innerHTML=`<pre>${esc(d.md)}</pre>`; }
+  else{
+    el.innerHTML=marked.parse(d.md,{gfm:true});
+    el.querySelectorAll("table").forEach(t=>{const w=document.createElement("div");w.className="tablewrap";t.replaceWith(w);w.appendChild(t)});
+    const crewRoot=d.path.startsWith("ddd-crew/")?d.path.split("/").slice(0,2).join("/"):"";
+    el.querySelectorAll("img").forEach(img=>{const s=img.getAttribute("src");if(s&&!/^https?:/.test(s))img.src=(s.startsWith("/")&&crewRoot)?crewRoot+s:resolve(d.path,s)});
+    el.querySelectorAll("a[href]").forEach(a=>{
+      const href=a.getAttribute("href");
+      if(/^https?:|^mailto:/.test(href)){a.target="_blank";a.rel="noopener";return}
+      if(href.startsWith("#")){const id=href.slice(1);a.addEventListener("click",ev=>{ev.preventDefault();const t=[...el.querySelectorAll("h1,h2,h3,h4")].find(h=>h.textContent.trim().toLowerCase().replace(/[^\w\s-]/g,"").replace(/\s+/g,"-")===id);t&&t.scrollIntoView({behavior:"smooth"})});return}
+      const [file]=href.split("#"); const target=resolve(d.path,file);
+      if(byPath[target]) a.setAttribute("href","#"+slug(target));
+    });
+  }
+  const crewRepo=d.path.startsWith("ddd-crew/")?d.path.split("/")[1]:null;
+  document.getElementById("verbatim").textContent=crewRepo
+    ? `The text above is the repository file shown unchanged (ddd-crew/${crewRepo}, ${crewRepo==="context-mapping-quiz"?"CC BY 4.0":"CC BY-SA 4.0"} — github.com/ddd-crew/${crewRepo}). The coloured notes on the right were added for practice.`
+    : "The text above is the repository file shown unchanged (masoud-bahrami/domain-driven-design-roadmap, MIT License). The coloured notes on the right were added for practice.";
+  const sec=SECTIONS.find(([,re])=>new RegExp(re).test(d.path));
+  document.getElementById("crumb").innerHTML=`<span class="tag">${esc(d.path)}</span><span>${sec?sec[0]:""}</span>`;
+  const i=DOCS.indexOf(d), pv=DOCS[i-1], nx=DOCS[i+1];
+  document.getElementById("pager").innerHTML=(pv?`<a class="btn" href="#${slug(pv.path)}">← ${esc(navLabel(pv))}</a>`:"<span></span>")+(nx?`<a class="btn primary" href="#${slug(nx.path)}">${esc(navLabel(nx))} →</a>`:"");
+  renderDesk(d);
+  document.querySelectorAll("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.p===d.path));
+  window.scrollTo(0,0);
+}
+
+function renderDesk(d){
+  const p=P[d.path]||{}, labs=p.labs||[], doit=(p.doit&&p.doit.length?p.doit:GENERIC.doit), think=(p.think&&p.think.length?p.think:GENERIC.think);
+  const done=S.get("done",{}), labsDone=S.get("labs",{}), note=S.get("note:"+d.path,"");
+  let h=`<h2>Practice desk</h2>
+  <div class="sticky read"><label class="check"><input type="checkbox" id="readChk" ${done[d.path]?"checked":""}> I read this file</label><p class="small">Read it fully first. Then do the blue notes.</p></div>`;
+  for(const n of labs){const L=LABS[n];
+    h+=`<div class="sticky do"><h4>Lab ${n} · ${esc(L.name)}</h4>
+      <p>Open the file, fill the part between <code>YOUR CODE START</code> and <code>END</code>, run it until every check is ✅.</p>
+      <div class="cmd"><code>cd ${LAB_DIR} && python3 ${L.file}</code></div>
+      <div class="cmd"><button class="btn" type="button" data-copy="cd ${LAB_DIR} && python3 ${L.file}">Copy command</button><button class="btn" type="button" data-lab="${L.file}">View lab file</button></div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" data-labdone="${n}" ${labsDone[n]?"checked":""}> All checks pass</label></div>`;}
+  h+=`<div class="sticky do"><h4>Do it yourself</h4><ol>${doit.map(x=>`<li>${x}</li>`).join("")}</ol></div>`;
+  h+=`<div class="sticky think"><h4>Brainstorm</h4><ol>${think.map(x=>`<li>${x}</li>`).join("")}</ol>
+      <label class="small" for="noteBox">Your answers (saved in this browser only)</label><textarea id="noteBox">${esc(note)}</textarea>
+      <p class="small">Stuck? Paste your answer to Claude and ask: "check my DDD answer".</p></div>`;
+  const desk=document.getElementById("desk"); desk.innerHTML=h;
+  desk.querySelector("#readChk").addEventListener("change",e=>{const o=S.get("done",{});o[d.path]=e.target.checked;S.set("done",o);buildNav();document.querySelectorAll("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.p===d.path))});
+  desk.querySelector("#noteBox").addEventListener("input",e=>S.set("note:"+d.path,e.target.value));
+  desk.querySelectorAll("[data-labdone]").forEach(c=>c.addEventListener("change",e=>{const o=S.get("labs",{});o[c.dataset.labdone]=e.target.checked;S.set("labs",o)}));
+  desk.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy,b)));
+  desk.querySelectorAll("[data-lab]").forEach(b=>b.addEventListener("click",()=>openCode(b.dataset.lab)));
+}
+
+function copyText(t,btn){
+  const ok=()=>{const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1400)};
+  try{navigator.clipboard.writeText(t).then(ok,()=>{btn.textContent="Select the text and copy"})}catch(e){btn.textContent="Select the text and copy"}
+}
+function openCode(file){
+  document.getElementById("dlgTitle").textContent=`${LAB_DIR}/${file}`;
+  document.getElementById("dlgBody").textContent=LABCODE[file]||"";
+  const c=document.getElementById("dlgCopy"); c.textContent="Copy file"; c.onclick=()=>copyText(LABCODE[file]||"",c);
+  document.getElementById("dlg").showModal();
+}
+document.getElementById("dlgClose").onclick=()=>document.getElementById("dlg").close();
+document.getElementById("setupBtn").onclick=()=>{
+  document.getElementById("dlgTitle").textContent="Lab setup";
+  const txt=`Your labs are already in ${LAB_DIR} on this computer:\n\n  ${Object.values(LABS).map(l=>l.file).join("\n  ")}\n  checker.py   (tiny test runner, do not edit)\n\nHow every lab works:\n  1. Read the repo file shown in the page.\n  2. Open the lab in your editor:   code ${LAB_DIR}\n  3. Write code ONLY between "YOUR CODE START" and "YOUR CODE END".\n  4. Run it:                          cd ${LAB_DIR} && python3 lab01_ubiquitous_language.py\n  5. ⏳ = not written yet, ❌ = rule broken, ✅ = done.\n  6. When all are ✅, answer the THINK questions at the bottom of the file.\n\nOn another computer? Use "View lab file" on any lab, copy it, and save checker.py next to it.\nOrder: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 (08 is advanced).\nThen the DDD Crew labs: 09 (context map) → 10 (aggregate canvas) → 11 (bounded context canvas).`;
+  document.getElementById("dlgBody").textContent=txt;
+  const c=document.getElementById("dlgCopy"); c.textContent="Copy checker.py"; c.onclick=()=>copyText(LABCODE["checker.py"]||"",c);
+  document.getElementById("dlg").showModal();
+};
+
+/* Panel toggles: remembered in this browser. Keys: [ = files, ] = tasks. */
+function setPanel(which, show){
+  document.body.classList.toggle("hide-"+which, !show);
+  document.getElementById(which+"Toggle").setAttribute("aria-pressed", String(show));
+  S.set("show-"+which, show);
+}
+setPanel("nav", S.get("show-nav", true));
+setPanel("desk", S.get("show-desk", true));
+document.getElementById("navToggle").onclick=()=>setPanel("nav", document.body.classList.contains("hide-nav"));
+document.getElementById("deskToggle").onclick=()=>setPanel("desk", document.body.classList.contains("hide-desk"));
+addEventListener("keydown", e=>{
+  if((e.target.closest && e.target.closest("textarea,input")) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key==="[") setPanel("nav", document.body.classList.contains("hide-nav"));
+  if(e.key==="]") setPanel("desk", document.body.classList.contains("hide-desk"));
+});
+
+function route(){
+  const h=location.hash.slice(1); const d=DOCS.find(x=>slug(x.path)===h)||DOCS[0];
+  renderDoc(d); S.set("last",d.path);
+}
+async function load(){
+  const pct=document.getElementById("loadPct");
+  const res=await fetch("content.json"); const total=+res.headers.get("Content-Length")||0;
+  const reader=res.body.getReader(); const chunks=[]; let got=0;
+  for(;;){const {done,value}=await reader.read(); if(done)break; chunks.push(value); got+=value.length; pct.textContent=total?Math.round(100*got/total)+"%":Math.round(got/1024)+" KB";}
+  const data=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  DOCS=data.docs; DOCS.forEach(d=>byPath[d.path]=d); data.labs.forEach(l=>LABCODE[l.file]=l.code);
+  buildNav();
+  if(!location.hash){const last=S.get("last",null); if(last&&byPath[last]){history.replaceState(null,"","#"+slug(last))}}
+  route(); addEventListener("hashchange",route);
+}
+load().catch(e=>{document.getElementById("doc").innerHTML=`<p>Could not load the repository text (${esc(String(e))}). Reload the page to try again.</p>`});
+</script>
+
+</html>
